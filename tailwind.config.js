@@ -1,0 +1,68 @@
+import forms from "@tailwindcss/forms";
+
+export default {
+  content: ["./index.html", "./src/**/*.{js,jsx}"],
+  theme: {
+    extend: {
+      colors: {
+        success: "#15803D",
+        "light-primary": "#D4875A",
+        "light-on-primary": "#1A2330",
+        "light-primary-container": "#B66E45",
+        "light-on-primary-container": "#171717",
+        "light-secondary": "#1A2330",
+        "light-on-secondary": "#FFFFFF",
+        "light-error-container": "#FEE2E2",
+        "light-on-error-container": "#991B1B",
+        "light-surface": "#F8F0EB",
+        "light-surface-container-lowest": "#FFFFFF",
+        "light-surface-container-low": "#F5F2EE",
+        "light-surface-container": "#F0EBE4",
+        "light-surface-container-high": "#E8E2DA",
+        "light-on-surface": "#1A2330",
+        "light-surface-variant": "#FBEADD",
+        "light-on-surface-variant": "#5A5248",
+        "light-outline-variant": "#E8E2DA",
+      },
+      borderRadius: {
+        sm: "4px",
+        DEFAULT: "8px",
+        md: "12px",
+        lg: "16px",
+        xl: "24px",
+        full: "9999px",
+      },
+      spacing: {
+        "gutter-xs": "4px",
+        "gutter-sm": "8px",
+        "gutter-md": "16px",
+        "gutter-lg": "24px",
+        "gutter-xl": "32px",
+        section: "48px",
+        "page-margin": "24px",
+      },
+      fontFamily: {
+        headline: ['"Fraunces"', "sans-serif"],
+        title: ['"Fraunces"', "sans-serif"],
+        body: ['"Inter"', "sans-serif"],
+        label: ['"Inter"', "sans-serif"],
+        mono: ['"Spline Sans Mono"', "monospace"],
+      },
+      fontSize: {
+        "headline-lg": ["34px", { lineHeight: "40px", letterSpacing: "-0.5px", fontWeight: "500" }],
+        "headline-lg-mobile": ["26px", { lineHeight: "32px", letterSpacing: "-0.25px", fontWeight: "500" }],
+        "title-lg": ["20px", { lineHeight: "26px", letterSpacing: "-0.1px", fontWeight: "500" }],
+        "title-md": ["16px", { lineHeight: "24px", fontWeight: "700" }],
+        "body-md": ["14px", { lineHeight: "22px", fontWeight: "400" }],
+        "body-sm": ["12px", { lineHeight: "18px", fontWeight: "400" }],
+        "label-lg": ["14px", { lineHeight: "20px", fontWeight: "600" }],
+        "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.2px", fontWeight: "600" }],
+        "mono-md": ["14px", { lineHeight: "20px", fontWeight: "500" }],
+      },
+      transitionDuration: {
+        "state-change": "120ms",
+      },
+    },
+  },
+  plugins: [forms],
+};
