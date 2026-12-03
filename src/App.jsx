@@ -1,17 +1,47 @@
 import { Route, Routes } from "react-router-dom";
+import Layout from "./components/Layout";
+import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import SignUp from "./pages/SignUp";
 
+function ComingSoon({ title }) {
+  return (
+    <div className="max-w-[1200px] mx-auto px-gutter-md md:px-page-margin py-section">
+      <h1 className="font-headline text-headline-lg text-light-on-surface">{title}</h1>
+      <p className="font-body text-body-md text-light-on-surface-variant mt-gutter-md">Coming soon.</p>
+    </div>
+  );
+}
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
+      {/* No navbar/footer */}
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<SignUp />} />
+
+      {/* With navbar + footer */}
+      <Route element={<Layout />}>
+        <Route path="/" element={<Home />} />
+        <Route
+          path="/create-campaign"
+          element={
+            <ProtectedRoute roles={["individual", "organisation"]}>
+              <ComingSoon title="Create a campaign" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/my-donations"
+          element={
+            <ProtectedRoute>
+              <ComingSoon title="My donations" />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<ComingSoon title="Page" />} />
+      </Route>
     </Routes>
   );
 }
-      
-  
