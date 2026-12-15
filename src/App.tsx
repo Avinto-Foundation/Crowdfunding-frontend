@@ -4,8 +4,10 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import SignUp from "./pages/SignUp";
+import Kyc from "./pages/Kyc";
 
-function ComingSoon({ title }) {
+
+function ComingSoon({ title }:{title:string}) {
   return (
     <div className="max-w-[1200px] mx-auto px-gutter-md md:px-page-margin py-section">
       <h1 className="font-headline text-headline-lg text-light-on-surface">{title}</h1>
@@ -32,11 +34,23 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        
+        {/* Verify account — individuals and organisations only */}
+        <Route    
+          path="/kyc"
+          element={
+            <ProtectedRoute roles={["individual", "organisation"]}>
+              <Kyc />
+            </ProtectedRoute>
+          }
+        />
+        
         <Route
           path="/my-donations"
           element={
             <ProtectedRoute>
               <ComingSoon title="My donations" />
+              
             </ProtectedRoute>
           }
         />

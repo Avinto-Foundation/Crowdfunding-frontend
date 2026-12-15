@@ -6,9 +6,12 @@ import { AuthProvider } from "./AuthContext";
 
 
 import './index.css'
-import App from './App.jsx'
+import App from './App.js'
 
-createRoot(document.getElementById('root')).render(
+// The `!` tells TypeScript "root" is not null
+const root = document.getElementById("root")!;
+
+createRoot(root).render(
   <StrictMode>
       <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
       <BrowserRouter>
