@@ -29,10 +29,20 @@ export default function Navbar() {
     <header className="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
       <div className="max-w-[1200px] mx-auto px-gutter-md md:px-page-margin h-16 flex items-center justify-between gap-gutter-md">
         <div className="flex items-center gap-gutter-xl">
-          <Link to="/" className="font-headline text-title-lg text-light-on-surface">FundSpark</Link>
-          <nav className="hidden md:flex items-center gap-gutter-lg">
+<Link
+  to="/"
+  className="flex items-center h-16 w-52 overflow-hidden"
+>
+  <img
+    src="/fundspark-logo.png"
+    alt="FundSpark"
+    className="h-full w-full object-cover scale-110"
+  />
+</Link>        
+  <nav className="hidden md:flex items-center gap-gutter-lg">
             <Link to="/browse" className={navLink}>Browse campaigns</Link>
-            {user && user.role !== "donor" && <Link to="/kyc" className={navLink}>
+            {user && user.role !== "donor" &&
+             <Link to="/kyc" className={navLink}>
                         Verify account</Link>}
                         
             <Link to="/fees" className={navLink}>How fees work</Link>

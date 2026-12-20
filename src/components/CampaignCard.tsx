@@ -1,0 +1,91 @@
+
+import { Link } from "react-router-dom";
+
+type Campaign = {
+  id: number;
+  title: string;
+  organiser: string;
+  location: string;
+  type: string;
+  category: string;
+  raised: number;
+  goal: number;
+  donors: number;
+  detail: string;
+};
+
+type Props = {
+  campaign: Campaign;
+};
+
+export default function CampaignCard({ campaign }: Props) {
+  const progress = Math.min(
+    (campaign.raised / campaign.goal) * 100,
+    100
+  );
+
+  return (
+    <article className="bg-white border border-light-outline-variant rounded-md overflow-hidden flex flex-col justify-between">
+      <div>
+        {/* Campaign image */}
+        <div className="relative">
+          <div className="w-full h-48 bg-light-surface-container-low border-b border-light-outline-variant" />
+
+          <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-white text-success text-label-sm">
+            Live
+          </span>
+        </div>
+
+        {/* Campaign information */}
+        <div className="p-gutter-lg pb-0 flex flex-col gap-gutter-sm">
+          <div className="flex flex-wrap gap-gutter-xs">
+            <span className="px-2.5 py-1 rounded-full bg-light-surface-variant text-label-sm">
+              {campaign.type}
+            </span>
+
+            <span className="px-2.5 py-1 rounded-full bg-light-secondary-container text-label-sm">
+              {campaign.category}
+            </span>
+          </div>
+
+          <h3 className="font-title text-title-lg text-light-on-surface">
+            {campaign.title}
+          </h3>
+
+          <p className="text-body-sm text-light-on-surface-variant">
+            by {campaign.organiser} · {campaign.location}
+          </p>
+        </div>
+      </div>
+
+      {/* Campaign progress */}
+      <div className="p-gutter-lg flex flex-col gap-gutter-xs">
+        <div className="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+          <div
+            className="h-full bg-light-primary rounded-full"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+
+        <span className="font-mono text-mono-md">
+          NPR {campaign.raised.toLocaleString()}
+        </span>
+
+        <span className="text-body-sm text-light-on-surface-variant">
+          Goal: NPR {campaign.goal.toLocaleString()}
+        </span>
+
+        <p className="text-body-sm text-light-on-surface-variant">
+          {campaign.donors} donors · {campaign.detail}
+        </p>
+
+        <Link
+          to={`/campaigns/${campaign.id}`}
+          className="w-full inline-flex items-center justify-center py-2 rounded bg-light-primary text-white font-label text-label-lg"
+        >
+          View campaign
+        </Link>
+      </div>
+    </article>
+  );
+}

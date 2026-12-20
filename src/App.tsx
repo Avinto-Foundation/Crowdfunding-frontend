@@ -2,9 +2,11 @@ import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
+import Browse from "./pages/Browse";
 import Login from "./pages/Login";
 import SignUp from "./pages/SignUp";
 import Kyc from "./pages/Kyc";
+import CampaignDetails from "./pages/CampaignDetails";
 
 
 function ComingSoon({ title }:{title:string}) {
@@ -26,6 +28,11 @@ export default function App() {
       {/* With navbar + footer */}
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
+        <Route path="/browse" element={<Browse />} />
+        <Route
+  path="/campaigns/:id"
+  element={<CampaignDetails />}
+/>
         <Route
           path="/create-campaign"
           element={
