@@ -1,8 +1,9 @@
 import { useSearchParams } from "react-router-dom";
 import { useState } from "react";
-import { campaigns, categories } from "./Home";
+import { campaigns, categories } from "../data/campaignData";
 import CampaignCard from "../components/CampaignCard";
 import SearchBar from "../components/SearchBar";
+import CategoryFilter from "../components/CategoryFilter";
 
 
 export default function Browse() {
@@ -55,21 +56,13 @@ const filteredCampaigns = campaigns.filter((campaign) => {
     ? `Search results for: ${search}`
     : category}      </p>
 
-      <div className="flex flex-wrap gap-gutter-sm mt-gutter-lg">
-  {categories.map((item) => (
-    <button
-      key={item}
-      onClick={() => setCategory(item)}
-      className={`px-gutter-md py-2 rounded-full font-label text-label-lg ${
-        category === item
-          ? "bg-light-primary text-white"
-          : "bg-white border border-light-outline-variant"
-      }`}
-    >
-      {item}
-    </button>
-  ))}
-  </div>
+ <div className="mt-gutter-lg">
+  <CategoryFilter
+    categories={categories}
+    category={category}
+    setCategory={setCategory}
+  />
+</div>
 
 
 <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg mt-gutter-xl">

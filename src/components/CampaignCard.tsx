@@ -1,28 +1,19 @@
 
 import { Link } from "react-router-dom";
+import type { Campaign } from "../campaignTypes";
 
-type Campaign = {
-  id: number;
-  title: string;
-  organiser: string;
-  location: string;
-  type: string;
-  category: string;
-  raised: number;
-  goal: number;
-  donors: number;
-  detail: string;
-};
 
 type Props = {
   campaign: Campaign;
 };
 
 export default function CampaignCard({ campaign }: Props) {
-  const progress = Math.min(
-    (campaign.raised / campaign.goal) * 100,
-    100
-  );
+ const progress =
+  campaign.goal > 0
+    ? Math.min((campaign.raised / campaign.goal) * 100, 100)
+    : 0;
+
+const progressPercentage = Math.round(progress);
 
   return (
     <article className="bg-white border border-light-outline-variant rounded-md overflow-hidden flex flex-col justify-between">
@@ -63,13 +54,17 @@ export default function CampaignCard({ campaign }: Props) {
         <div className="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
           <div
             className="h-full bg-light-primary rounded-full"
-            style={{ width: `${progress}%` }}
+            style={{ width: `${progressPercentage}%` }}
           />
         </div>
 
         <span className="font-mono text-mono-md">
           NPR {campaign.raised.toLocaleString()}
         </span>
+
+        <span className="text-body-sm text-light-on-surface-variant">
+  {progressPercentage}% funded
+</span>
 
         <span className="text-body-sm text-light-on-surface-variant">
           Goal: NPR {campaign.goal.toLocaleString()}

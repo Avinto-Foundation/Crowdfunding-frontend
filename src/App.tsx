@@ -7,6 +7,7 @@ import Login from "./pages/Login";
 import SignUp from "./pages/SignUp";
 import Kyc from "./pages/Kyc";
 import CampaignDetails from "./pages/CampaignDetails";
+import Donate from "./pages/Donate";
 
 
 function ComingSoon({ title }:{title:string}) {
@@ -29,6 +30,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         <Route path="/browse" element={<Browse />} />
+        <Route path="/donate/:id" element={<Donate />} />
         <Route
   path="/campaigns/:id"
   element={<CampaignDetails />}
