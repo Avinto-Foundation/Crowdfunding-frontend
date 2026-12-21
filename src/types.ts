@@ -36,6 +36,7 @@ export interface KycRecord {
   rejection_reason?: string;         // reject bhayepachhi matra aunchha
 }
 
+// Form data for KYC submission
 export interface KycForm {
   id_number?: string;
   id_photo?: File;
