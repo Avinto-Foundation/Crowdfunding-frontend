@@ -6,7 +6,9 @@ import { campaigns } from "../data/campaignData";
 
 export default function Donate() {
   const { id } = useParams();
-  const[amount,setAmount] = useState(0);
+  const[amount,setAmount] = useState("");
+  const [donorName, setDonorName] = useState("");
+  const [email,setEmail] = useState("");
 
   const campaign = campaigns.find(
     (item) => item.id === Number(id)
@@ -32,7 +34,33 @@ export default function Donate() {
         Support this campaign by making a donation.
       </p>
 
-      <div className="mt-4">
+   <div className="mt-4">
+    <label htmlFor="amount">Donator Name</label>
+
+    <input
+    id="donorName"
+    type="text"
+    placeholder="Enter your name"
+    value={donorName}
+    onChange={(e) => setDonorName(e.target.value)}
+    className="border rounded-lg p-3 w-full mt-2"
+  />
+  </div>
+
+  <div className="mt-4">
+  <label htmlFor="email">Email</label>
+
+   <input
+    id="email"
+    type="email"
+    placeholder="Enter your email"
+    value={email}
+    onChange={(e) => setEmail(e.target.value)}
+    className="border rounded-lg p-3 w-full mt-2"
+  />
+</div>
+
+<div className="mt-4">
   <label htmlFor="amount">Donation Amount (NPR)</label>
 
   <input
@@ -44,6 +72,7 @@ export default function Donate() {
     onChange={(e) => setAmount(e.target.value)}
     className="border rounded-lg p-3 w-full mt-2"
   />
+  </div>
 
   <button
   className="bg-light-primary text-white px-6 py-3 rounded-lg mt-4"
@@ -54,7 +83,7 @@ export default function Donate() {
   Continue
 </button>
 
-  </div>
-    </div>
+
+</div>
   );
 }
