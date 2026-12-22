@@ -1,9 +1,11 @@
 import { useSearchParams } from "react-router-dom";
-import { useState } from "react";
-import { campaigns, categories } from "../data/campaignData";
+import { useState, useEffect } from "react";
+import api from "../api";
+import {  categories } from "../data/campaignData";
 import CampaignCard from "../components/CampaignCard";
 import SearchBar from "../components/SearchBar";
 import CategoryFilter from "../components/CategoryFilter";
+import type { Campaign } from "../campaignTypes";
 
 
 export default function Browse() {
@@ -13,6 +15,48 @@ export default function Browse() {
   const [searchInput, setSearchInput] = useState(search);
 
   const [category,setCategory] =useState("All campaigns");
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+
+
+
+  useEffect(() => {
+  async function fetchCampaigns() {
+    try {
+      const response = await api.get("/campaigns/",{
+        headers:{
+            Authorization:null,
+        }
+      });
+
+      const formattedCampaigns: Campaign[] = response.data.map((item: any) => ({
+        id: item.id,
+        title: item.title,
+        organiser: item.organiser_email,
+        location: "Not specified",
+        type: item.funding_model.replaceAll("_", " "),
+        category: item.category,
+        raised: 0,
+        goal: Number(item.goal_amount),
+        donors: 0,
+        detail: "Support this campaign.",
+        coverImage: item.cover_image || "",
+      }));
+
+      setCampaigns(formattedCampaigns);
+    } catch {
+      setError("Unable to load campaigns.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  fetchCampaigns();
+}, []);
+
+
 
   // this function updated the url when the user clicks Search.
 function handleSearch() {
@@ -38,8 +82,16 @@ const filteredCampaigns = campaigns.filter((campaign) => {
 });
 
 
+if (loading) {
+  return <p className="p-6">Loading campaigns...</p>;
+}
+
+
   return (
     <div className="max-w-[1200px] mx-auto px-gutter-md md:px-page-margin py-section">
+      
+      {error && <p className="text-red-600">{error}</p>}
+
       <h1 className="font-headline text-headline-lg">
         Browse campaigns
       </h1>

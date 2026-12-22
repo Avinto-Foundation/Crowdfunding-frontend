@@ -1,14 +1,54 @@
+import { useEffect, useState } from "react";
+import api from "../api";
+import type { Campaign } from "../campaignTypes";
 import { useParams ,useNavigate} from "react-router-dom";
-import { campaigns } from "../data/campaignData";
 import BackToCampaigns from "../components/BackToCampaigns";
     
 export default function CampaignDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const campaign = campaigns.find(
-    (item) => item.id === Number(id)
-  );
+ const [campaign, setCampaign] = useState<Campaign | null>(null);
+const [loading, setLoading] = useState(true);
+
+useEffect(() => {
+  async function fetchCampaign() {
+    try {
+const response = await api.get(`/campaigns/${id}/`, {
+  headers: {
+    Authorization: null,
+  },
+});
+
+     const item = response.data;
+
+      if (item) {
+        setCampaign({
+          id: item.id,
+          title: item.title,
+          organiser: item.organiser_email,
+          location: "Not specified",
+          type: item.funding_model,
+          category: item.category,
+          raised: 0,
+          goal: Number(item.goal_amount),
+          donors: 0,
+          detail: item.story || "No description available.",
+        });
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  fetchCampaign();
+}, [id]);
+
+  if (loading) {
+    return <p className="p-6">Loading campaign details...</p>;
+  }
 
   if (!campaign) {
     return (

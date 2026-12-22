@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 
@@ -17,8 +18,12 @@ export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
+  const [accountOpen, setAccountOpen] = useState(false);
 
-  const navLink = "font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change";
+const isOrganiser =
+  user?.role === "individual" || user?.role === "organisation";
+
+  const navLink = "whitespace-nowrap text-sm font-medium text-light-on-surface-variant hover:text-light-primary transition-colors";
 
    function handleLogout() {
     logout();
@@ -46,34 +51,57 @@ export default function Navbar() {
                         Verify account</Link>}
                         
             <Link to="/fees" className={navLink}>How fees work</Link>
-            {user && <Link to="/my-donations" className={navLink}>My donations</Link>}
-          </nav>
-        </div>
+              {user && (
+  <Link to="/my-donations" className={navLink}>
+    My donations
+  </Link>
+)}
 
-        <div className="flex items-center gap-gutter-sm">
+{isOrganiser && (
+  <Link to="/my-campaigns" className={navLink}>
+    My campaigns
+  </Link>
+)}
+          </nav>
+       
+       
+       
+        </div>
+        <div className="flex items-center gap-3">
           {user ? (
             <>
-              <span className="hidden sm:inline font-body text-body-sm text-light-on-surface-variant">{user.full_name}</span>
-             <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-variant font-label text-label-sm text-light-on-surface">
+              <span className="hidden sm:inline text-sm">
+                
+              </span>
+
+              <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-variant font-semibold">
                 {getInitials(user.full_name)}
               </span>
 
-              <button 
+              <button
                 onClick={handleLogout}
-                className="hidden sm:inline-flex items-center px-gutter-md py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">                
+                className="px-4 py-2 rounded border border-light-outline-variant whitespace-nowrap"
+              >
                 Log out
               </button>
             </>
           ) : (
-            <Link to="/login" className="hidden sm:inline-flex items-center px-gutter-md py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">
+            <Link
+              to="/login"
+              className="px-4 py-2 rounded border border-light-outline-variant"
+            >
               Log in
-              </Link>
-          )}
-          <Link 
-          to={user ? "/create-campaign" : "/signup"} 
-          className="inline-flex items-center px-gutter-md md:px-gutter-lg py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container hover:text-light-on-primary-container">
-          Start a campaign
             </Link>
+          )}
+
+          {(!user || isOrganiser) && (
+            <Link
+              to={user ? "/create-campaign" : "/signup"}
+              className="whitespace-nowrap px-4 py-2 rounded bg-light-primary text-light-on-primary"
+            >
+              Start a campaign
+            </Link>
+          )}
         </div>
       </div>
     </header>

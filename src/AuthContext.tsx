@@ -40,6 +40,8 @@ export function AuthProvider({ children }:{ children: ReactNode }) {
   async function login(email: string, password: string) {
     const res = await api.post<Session>("/auth/login/", { email, password });
     saveSession(res.data, setUser);
+console.log("Access token received:", !!res.data.access);
+console.log("Refresh token received:", !!res.data.refresh);
   }
 
   // Register a new user and log them in

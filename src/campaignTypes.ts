@@ -9,4 +9,5 @@ export type Campaign = {
   goal: number;
   donors: number;
   detail: string;
+  coverImage?: string; // Optional property for cover image URL
 };
