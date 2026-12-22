@@ -8,6 +8,8 @@ import SignUp from "./pages/SignUp";
 import Kyc from "./pages/Kyc";
 import CampaignDetails from "./pages/CampaignDetails";
 import Donate from "./pages/Donate";
+import CreateCampaign from "./pages/CreateCampaign";
+import MyCampaigns from "./pages/MyCampaigns";
 
 
 function ComingSoon({ title }:{title:string}) {
@@ -39,10 +41,19 @@ export default function App() {
           path="/create-campaign"
           element={
             <ProtectedRoute roles={["individual", "organisation"]}>
-              <ComingSoon title="Create a campaign" />
+              <CreateCampaign />
             </ProtectedRoute>
           }
         />
+
+        <Route
+  path="/my-campaigns"
+  element={
+    <ProtectedRoute roles={["individual", "organisation"]}>
+      <MyCampaigns />
+    </ProtectedRoute>
+  }
+/>
         
         {/* Verify account — individuals and organisations only */}
         <Route    
@@ -59,7 +70,6 @@ export default function App() {
           element={
             <ProtectedRoute>
               <ComingSoon title="My donations" />
-              
             </ProtectedRoute>
           }
         />

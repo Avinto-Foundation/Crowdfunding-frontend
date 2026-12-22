@@ -18,13 +18,25 @@ const progressPercentage = Math.round(progress);
   return (
     <article className="bg-white border border-light-outline-variant rounded-md overflow-hidden flex flex-col justify-between">
       <div>
-        {/* Campaign image */}
-        <div className="relative">
-          <div className="w-full h-48 bg-light-surface-container-low border-b border-light-outline-variant" />
+      {/* Campaign image */}
+<div className="relative bg-light-surface-container-low">
+  {campaign.coverImage ? (
+    <img
+      src={campaign.coverImage}
+      alt={campaign.title}
+      className="w-full h-48 object-cover"
+      onError={(e) => {
+        e.currentTarget.style.visibility = "hidden";
+      }}
+    />
+  ) : (
+    <div className="w-full h-48" />
+  )}
 
-          <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-white text-success text-label-sm">
-            Live
-          </span>
+  <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded bg-white text-success text-label-sm">
+    Live
+  </span>
+</div>
         </div>
 
         {/* Campaign information */}
@@ -47,7 +59,8 @@ const progressPercentage = Math.round(progress);
             by {campaign.organiser} · {campaign.location}
           </p>
         </div>
-      </div>
+     
+
 
       {/* Campaign progress */}
       <div className="p-gutter-lg flex flex-col gap-gutter-xs">

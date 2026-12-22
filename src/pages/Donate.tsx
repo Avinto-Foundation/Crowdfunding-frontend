@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { useParams,Link } from "react-router-dom";
-import { campaigns } from "../data/campaignData";
+import api from "../api";
+import type { Campaign } from "../campaignTypes";
 
 
 
@@ -12,14 +13,48 @@ export default function Donate() {
   const [showReview,setShowReview] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
 
-  const campaign = campaigns.find(
-    (item) => item.id === Number(id)
-  );
+const [campaign, setCampaign] = useState<Campaign | null>(null);
+const [loading, setLoading] = useState(true);
 
-  if (!campaign) {
-    return (
-    <h1>Campaign not found</h1>
-  );
+useEffect(() => {
+  async function fetchCampaign() {
+    try {
+      const response = await api.get("/campaigns/");
+
+      const item = response.data.find(
+        (campaign: any) => campaign.id === Number(id)
+      );
+
+      if (item) {
+        setCampaign({
+          id: item.id,
+          title: item.title,
+          organiser: item.organiser_email,
+          location: "Not specified",
+          type: item.funding_model,
+          category: item.category,
+          raised: 0,
+          goal: Number(item.goal_amount),
+          donors: 0,
+          detail: "Support this campaign.",
+        });
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  fetchCampaign();
+}, [id]);
+
+if (loading) {
+  return <p className="p-6">Loading campaign...</p>;
+}
+
+if (!campaign) {
+  return <h1>Campaign not found</h1>;
 }
 
   return (
@@ -84,10 +119,11 @@ export default function Donate() {
 {/* Continue Button */}
   <button
   className="bg-light-primary text-white px-6 py-3 rounded-lg mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
-  disabled={ donorName.trim() === "" ||
-  !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
-  !Number.isFinite(Number(amount)) ||
-  Number(amount) < 1}
+  disabled={
+  donorName.trim() === "" ||
+  email.trim() === "" ||
+  Number(amount) <= 0
+}
 
      onClick={() => {
         setShowReview(true);
