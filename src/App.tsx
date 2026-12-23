@@ -10,13 +10,17 @@ import CampaignDetails from "./pages/CampaignDetails";
 import Donate from "./pages/Donate";
 import CreateCampaign from "./pages/CreateCampaign";
 import MyCampaigns from "./pages/MyCampaigns";
+import EditCampaign from "./pages/EditCampaign";
 
-
-function ComingSoon({ title }:{title:string}) {
+function ComingSoon({ title }: { title: string }) {
   return (
     <div className="max-w-[1200px] mx-auto px-gutter-md md:px-page-margin py-section">
-      <h1 className="font-headline text-headline-lg text-light-on-surface">{title}</h1>
-      <p className="font-body text-body-md text-light-on-surface-variant mt-gutter-md">Coming soon.</p>
+      <h1 className="font-headline text-headline-lg text-light-on-surface">
+        {title}
+      </h1>
+      <p className="font-body text-body-md text-light-on-surface-variant mt-gutter-md">
+        Coming soon.
+      </p>
     </div>
   );
 }
@@ -33,10 +37,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/browse" element={<Browse />} />
         <Route path="/donate/:id" element={<Donate />} />
-        <Route
-  path="/campaigns/:id"
-  element={<CampaignDetails />}
-/>
+        <Route path="/campaigns/:id" element={<CampaignDetails />} />
         <Route
           path="/create-campaign"
           element={
@@ -47,16 +48,25 @@ export default function App() {
         />
 
         <Route
-  path="/my-campaigns"
-  element={
-    <ProtectedRoute roles={["individual", "organisation"]}>
-      <MyCampaigns />
-    </ProtectedRoute>
-  }
-/>
-        
+          path="/my-campaigns"
+          element={
+            <ProtectedRoute roles={["individual", "organisation"]}>
+              <MyCampaigns />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/edit-campaign/:id"
+          element={
+            <ProtectedRoute roles={["individual", "organisation"]}>
+              <EditCampaign />
+            </ProtectedRoute>
+          }
+        />
+
         {/* Verify account — individuals and organisations only */}
-        <Route    
+        <Route
           path="/kyc"
           element={
             <ProtectedRoute roles={["individual", "organisation"]}>
@@ -64,7 +74,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        
+
         <Route
           path="/my-donations"
           element={
