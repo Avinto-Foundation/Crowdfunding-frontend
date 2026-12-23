@@ -166,10 +166,23 @@ if (!campaign) {
 
       <button
       className="bg-light-primary text-white rounded-lg px-6 py-2 mt-4 ml-3"
-      onClick={() => {
-        setIsConfirmed(true);
-        setShowReview(false);
-      }}
+      
+      onClick={async () => {
+  try {
+    await api.post("/donations/create/", {
+      campaign: campaign.id,
+      donor_name: donorName,
+      email: email,
+      amount: amount,
+    });
+
+    setIsConfirmed(true);
+    setShowReview(false);
+  } catch (error) {
+    console.error("Donation failed:", error);
+    alert("Donation could not be saved. Please try again.");
+  }
+}}
     >
       Confirm Donation
     </button>
