@@ -34,7 +34,11 @@ export default function Browse() {
             organiser: item.organiser_email,
             location: "Not specified",
             type: item.funding_model.replaceAll("_", " "),
-            category: item.category,
+            category:
+              item.category === "disaster_relief"
+                ? "Disaster relief"
+                : item.category.charAt(0).toUpperCase() +
+                  item.category.slice(1),
             raised: Number(item.raised ?? 0),
             goal: Number(item.goal_amount),
             donors: Number(item.donors ?? 0),
