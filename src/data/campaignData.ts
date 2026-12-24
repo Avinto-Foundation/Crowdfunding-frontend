@@ -1,7 +1,5 @@
 import type { Campaign } from "../campaignTypes";
 
-
-
 // Sample campaigns for UI development
 export const campaigns: Campaign[] = [
   {
@@ -44,26 +42,26 @@ export const campaigns: Campaign[] = [
 
 export const categories = [
   "All campaigns",
-  "Disaster relief (0% fee)",
-  "Medical & emergency",
-  "Education & schools",
-  "Reward-based",
+  "Education",
+  "Health",
+  "Disaster relief",
+  "Environment",
+  "Animals",
+  "Community",
+  "Other",
 ];
 
 const steps = [
   {
     title: "Browse",
-    description:
-      "Find verified NGOs, disaster relief, or local causes.",
+    description: "Find verified NGOs, disaster relief, or local causes.",
   },
   {
     title: "Donate",
-    description:
-      "Give via eSewa or Stripe with 0% default optional tip.",
+    description: "Give via eSewa or Stripe with 0% default optional tip.",
   },
   {
     title: "Track",
-    description:
-      "Receive instant email receipts and follow campaign updates.",
+    description: "Receive instant email receipts and follow campaign updates.",
   },
 ];
