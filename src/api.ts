@@ -2,7 +2,9 @@ import axios from "axios";
 import type { KycData, KycRecord } from "./types";
 
 // Create one axios instance that points at your Django backend
-const api = axios.create({ baseURL: "http://127.0.0.1:8000/api" });
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api",
+});
 
 // Add the JWT token to every request, if the user is logged in
 api.interceptors.request.use((config) => {
@@ -12,9 +14,11 @@ api.interceptors.request.use((config) => {
 });
 
 //Turn any error into a short readable message
-export function errorText(err:unknown): string {
+export function errorText(err: unknown): string {
   if (!axios.isAxiosError(err)) return "Something went wrong.";
-  const data = err.response?.data as Record<string, string[] | string> | undefined;
+  const data = err.response?.data as
+    | Record<string, string[] | string>
+    | undefined;
   if (!data) return "Cannot reach the server.";
   if (typeof data.detail === "string") return data.detail;
   return Object.values(data).flat().join(" ");
@@ -29,7 +33,6 @@ export function submitKyc(fields: KycData & { organisation_name: string }) {
   return api.post("/kyc/submit/", body);
 }
 
-
 // Asks the backend for my KYC record. Returns null if I never submitted.
 export async function getMyKyc(): Promise<KycRecord | null> {
   try {
@@ -39,5 +42,5 @@ export async function getMyKyc(): Promise<KycRecord | null> {
     return null;
   }
 }
-  
+
 export default api;
