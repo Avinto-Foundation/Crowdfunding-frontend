@@ -54,12 +54,23 @@ export default function MyDonations() {
             Date: {new Date(donation.created_at).toLocaleDateString()}
           </p>
 
-          <Link
-            to={`/campaigns/${donation.campaign}`}
-            className="inline-block mt-4 px-4 py-2 bg-purple-600 text-white rounded-lg"
-          >
-            View Campaign
-          </Link>
+          <div className="flex gap-3 mt-4">
+            <Link
+              to={`/campaigns/${donation.campaign}`}
+              className="inline-block px-4 py-2 bg-purple-600 text-white rounded-lg"
+            >
+              View Campaign
+            </Link>
+
+            {donation.status === "successful" && (
+              <Link
+                to={`/donations/${donation.id}/receipt`}
+                className="inline-block px-4 py-2 bg-green-600 text-white rounded-lg"
+              >
+                View Receipt
+              </Link>
+            )}
+          </div>
         </div>
       ))}
     </div>
