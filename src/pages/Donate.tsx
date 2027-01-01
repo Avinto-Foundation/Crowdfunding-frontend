@@ -10,6 +10,15 @@ export default function Donate() {
   const [donorName, setDonorName] = useState("");
   const [email, setEmail] = useState("");
   const [tipPercent, setTipPercent] = useState(0);
+  const [customTip, setCustomTip] = useState(false);
+
+  const [preview, setPreview] = useState<{
+    platform_fee_percent: string;
+    platform_fee_amount: string;
+    donor_tip_amount: string;
+    total_payable_amount: string;
+  } | null>(null);
+
   const [showReview, setShowReview] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
 
@@ -52,7 +61,7 @@ export default function Donate() {
     fetchCampaign();
   }, [id]);
 
-  const handleReview = () => {
+  const handleReview = async () => {
     if (donorName === "") {
       setError("Please enter your name");
       return;
@@ -87,8 +96,27 @@ export default function Donate() {
       return;
     }
 
-    setError("");
-    setShowReview(true);
+    if (!Number.isFinite(tipPercent) || tipPercent < 0 || tipPercent > 100) {
+      setError("Please enter a tip between 0% and 100%");
+      return;
+    }
+
+    try {
+      const response = await api.post("/donations/preview/", {
+        campaign: Number(id),
+        donor_name: donorName,
+        email: email,
+        amount: Number(amount),
+        donor_tip_percent: tipPercent,
+        payment_method: "khalti",
+      });
+
+      setPreview(response.data);
+      setShowReview(true);
+    } catch (error) {
+      console.error("Unable to load donation preview:", error);
+      setError("Unable to calculate donation fees. Please try again.");
+    }
   };
 
   async function confirmDonation() {
@@ -199,14 +227,31 @@ export default function Donate() {
 
             <select
               id="tip"
-              value={tipPercent}
-              onChange={(e) => setTipPercent(Number(e.target.value))}
+              value={customTip ? "custom" : tipPercent.toString()}
+              onChange={(e) => {
+                const value = e.target.value;
+                setCustomTip(value === "custom");
+                setTipPercent(Number(e.target.value));
+              }}
               className="border rounded-lg p-3 w-full mt-2"
             >
               <option value="0">0%</option>
               <option value="5">5%</option>
               <option value="10">10%</option>
+              <option value="custom">Custom</option>
             </select>
+            {customTip && (
+              <input
+                type="number"
+                min="0"
+                max="100"
+                step="0.01"
+                placeholder="Enter custom tip %"
+                value={tipPercent}
+                onChange={(e) => setTipPercent(Number(e.target.value))}
+                className="border rounded-lg p-3 w-full mt-2"
+              />
+            )}
           </div>
 
           {/* Continue Button */}
@@ -222,7 +267,7 @@ export default function Donate() {
       )}
 
       {/* Review Donation */}
-      {showReview && (
+      {showReview && preview && (
         <div className="border rounded-lg p-5 mt-6">
           <h2 className="text-headline-md">Review Donation</h2>
 
@@ -247,8 +292,15 @@ export default function Donate() {
           </p>
 
           <p className="mt-2">
-            <strong>Tip Amount:</strong> NPR{" "}
-            {((Number(amount) * Number(tipPercent)) / 100).toFixed(2)}
+            <strong>Tip Amount:</strong> NPR{preview.donor_tip_amount}
+          </p>
+          <p className="mt-2">
+            <strong>Platform Fee ({preview.platform_fee_percent}%):</strong> NPR{" "}
+            {preview.platform_fee_amount}
+          </p>
+          <p className="mt-2">
+            <strong>Total Payable Amount:</strong> NPR
+            {preview.total_payable_amount}
           </p>
 
           <button
