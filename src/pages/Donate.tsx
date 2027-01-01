@@ -2,12 +2,14 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import api from "../api";
 import type { Campaign } from "../campaignTypes";
+import axios from "axios";
 
 export default function Donate() {
   const { id } = useParams();
   const [amount, setAmount] = useState("");
   const [donorName, setDonorName] = useState("");
   const [email, setEmail] = useState("");
+  const [tipPercent, setTipPercent] = useState(0);
   const [showReview, setShowReview] = useState(false);
   const [isConfirmed, setIsConfirmed] = useState(false);
 
@@ -50,23 +52,82 @@ export default function Donate() {
     fetchCampaign();
   }, [id]);
 
+  const handleReview = () => {
+    if (donorName === "") {
+      setError("Please enter your name");
+      return;
+    }
+
+    if (!email.trim()) {
+      setError("Please enter your email");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError("Please enter a valid email address");
+      return;
+    }
+
+    if (
+      amount === "" ||
+      !Number.isFinite(Number(amount)) ||
+      Number(amount) <= 0
+    ) {
+      setError("Please enter a valid amount");
+      return;
+    }
+
+    if (Number(amount) < 100) {
+      setError("Minimum donation amount is NPR 100");
+      return;
+    }
+
+    if (!donorName.trim()) {
+      setError("Please enter your name");
+      return;
+    }
+
+    setError("");
+    setShowReview(true);
+  };
+
   async function confirmDonation() {
     setSubmitting(true);
     setError("");
 
     try {
-      await api.post("/donations/create/", {
+      const response = await api.post("/donations/create/", {
         campaign: Number(id),
         donor_name: donorName,
         email: email,
         amount: Number(amount),
+        donor_tip_percent: Number(tipPercent),
+        payment_method: "khalti",
       });
 
-      setIsConfirmed(true);
-      setShowReview(false);
+      const donationId = response.data.id;
+      const transactionReference = response.data.transaction_reference;
+
+      const payment = await api.post(
+        `/payments/khalti/initiate/${donationId}/`,
+        {
+          transaction_reference: transactionReference,
+        },
+      );
+
+      window.location.href = payment.data.payment_url;
     } catch (error) {
       console.error(error);
-      setError("Donation failed. Please try again.");
+      if (axios.isAxiosError(error)) {
+        console.log(error.response?.data);
+      }
+      if (axios.isAxiosError(error) && error.response?.status === 503) {
+        setError(
+          "Khalti payment service is currently unavailable. Please try again later.",
+        );
+      } else {
+        setError("Donation failed. Please try again.");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -83,7 +144,7 @@ export default function Donate() {
   return (
     <div className="max-w-[1200px] mx-auto px-gutter-md py-section">
       {/* Donation form */}
-      {!isConfirmed && (
+      {!isConfirmed && !showReview && (
         <>
           <h1 className="font-headline text-headline-lg">Donate Now</h1>
 
@@ -92,7 +153,7 @@ export default function Donate() {
           <p className="mt-4">Support this campaign by making a donation.</p>
           {/* Donor Name */}
           <div className="mt-4">
-            <label htmlFor="amount">Donator Name</label>
+            <label htmlFor="donorName">Donator Name</label>
 
             <input
               id="donorName"
@@ -132,17 +193,28 @@ export default function Donate() {
             />
           </div>
 
+          {/* Donor Tip */}
+          <div className="mt-4">
+            <label htmlFor="tip">Optional Donor Tip</label>
+
+            <select
+              id="tip"
+              value={tipPercent}
+              onChange={(e) => setTipPercent(Number(e.target.value))}
+              className="border rounded-lg p-3 w-full mt-2"
+            >
+              <option value="0">0%</option>
+              <option value="5">5%</option>
+              <option value="10">10%</option>
+            </select>
+          </div>
+
           {/* Continue Button */}
+          {error && <p className="text-red-600 mt-3">{error}</p>}
           <button
             className="bg-light-primary text-white px-6 py-3 rounded-lg mt-4 disabled:opacity-50 disabled:cursor-not-allowed"
-            disabled={
-              donorName.trim() === "" ||
-              email.trim() === "" ||
-              Number(amount) <= 0
-            }
-            onClick={() => {
-              setShowReview(true);
-            }}
+            disabled={submitting}
+            onClick={handleReview}
           >
             Continue
           </button>
@@ -170,9 +242,21 @@ export default function Donate() {
             <strong>Amount:</strong> NPR {amount}
           </p>
 
+          <p className="mt-2">
+            <strong>Donor Tip:</strong> {tipPercent}%
+          </p>
+
+          <p className="mt-2">
+            <strong>Tip Amount:</strong> NPR{" "}
+            {((Number(amount) * Number(tipPercent)) / 100).toFixed(2)}
+          </p>
+
           <button
             className="border rounded-lg px-6 py-2 mt-4"
-            onClick={() => setShowReview(false)}
+            onClick={() => {
+              setShowReview(false);
+              setError("");
+            }}
           >
             Edit Details
           </button>
