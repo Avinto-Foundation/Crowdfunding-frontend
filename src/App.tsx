@@ -11,6 +11,7 @@ import Donate from "./pages/Donate";
 import CreateCampaign from "./pages/CreateCampaign";
 import MyCampaigns from "./pages/MyCampaigns";
 import EditCampaign from "./pages/EditCampaign";
+import MyDonations from "./pages/MyDonations";
 
 function ComingSoon({ title }: { title: string }) {
   return (
@@ -79,7 +80,7 @@ export default function App() {
           path="/my-donations"
           element={
             <ProtectedRoute>
-              <ComingSoon title="My donations" />
+              <MyDonations />
             </ProtectedRoute>
           }
         />
