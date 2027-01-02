@@ -7,6 +7,12 @@ import axios from "axios";
 export default function Donate() {
   const { id } = useParams();
   const [amount, setAmount] = useState("");
+
+  const [donationType, setDonationType] = useState<"one_time" | "recurring">(
+    "one_time",
+  );
+  const [frequency, setFrequency] = useState<"monthly" | "yearly">("monthly");
+
   const [donorName, setDonorName] = useState("");
   const [email, setEmail] = useState("");
   const [tipPercent, setTipPercent] = useState(0);
@@ -101,6 +107,13 @@ export default function Donate() {
       return;
     }
 
+    setError("");
+
+    if (donationType === "recurring") {
+      setShowReview(true);
+      return;
+    }
+
     try {
       const response = await api.post("/donations/preview/", {
         campaign: Number(id),
@@ -124,6 +137,23 @@ export default function Donate() {
     setError("");
 
     try {
+      // Recurring Stripe payment
+      if (donationType === "recurring") {
+        const recurring = await api.post("/donations/recurring/create/", {
+          campaign: Number(id),
+          amount: Number(amount),
+          frequency: frequency,
+          payment_method: "stripe",
+        });
+
+        const payment = await api.post(
+          `/payments/stripe/subscription/initiate/${recurring.data.id}/`,
+        );
+
+        window.location.href = payment.data.payment_url;
+        return;
+      }
+
       const response = await api.post("/donations/create/", {
         campaign: Number(id),
         donor_name: donorName,
@@ -151,7 +181,9 @@ export default function Donate() {
       }
       if (axios.isAxiosError(error) && error.response?.status === 503) {
         setError(
-          "Khalti payment service is currently unavailable. Please try again later.",
+          donationType === "recurring"
+            ? "Stripe payment service is currently unavailable. Please try again later."
+            : "Khalti payment service is currently unavailable. Please try again later.",
         );
       } else {
         setError("Donation failed. Please try again.");
@@ -206,6 +238,49 @@ export default function Donate() {
             />
           </div>
 
+          <div className="mb-4">
+            <label className="block mb-2 font-medium">Donation Type</label>
+
+            <select
+              value={donationType}
+              onChange={(e) => {
+                setDonationType(e.target.value as "one_time" | "recurring");
+                setTipPercent(0);
+                setCustomTip(false);
+                setError("");
+              }}
+              className="w-full border rounded-lg p-3"
+            >
+              <option value="one_time">One-time Donation</option>
+              <option value="recurring">Recurring Donation</option>
+            </select>
+          </div>
+
+          {donationType === "recurring" && (
+            <div className="mb-4">
+              <label className="block mb-2 font-medium">
+                Donation Frequency
+              </label>
+
+              <select
+                value={frequency}
+                onChange={(e) =>
+                  setFrequency(e.target.value as "monthly" | "yearly")
+                }
+                className="w-full border rounded-lg p-3"
+              >
+                <option value="monthly">Monthly</option>
+                <option value="yearly">Yearly</option>
+              </select>
+            </div>
+          )}
+
+          {donationType === "recurring" && (
+            <div className="mb-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-700">
+              Recurring donations are processed through Stripe.
+            </div>
+          )}
+
           {/* Donation Amount */}
           <div className="mt-4">
             <label htmlFor="amount">Donation Amount (NPR)</label>
@@ -222,37 +297,39 @@ export default function Donate() {
           </div>
 
           {/* Donor Tip */}
-          <div className="mt-4">
-            <label htmlFor="tip">Optional Donor Tip</label>
+          {donationType === "one_time" && (
+            <div className="mt-4">
+              <label htmlFor="tip">Optional Donor Tip</label>
 
-            <select
-              id="tip"
-              value={customTip ? "custom" : tipPercent.toString()}
-              onChange={(e) => {
-                const value = e.target.value;
-                setCustomTip(value === "custom");
-                setTipPercent(Number(e.target.value));
-              }}
-              className="border rounded-lg p-3 w-full mt-2"
-            >
-              <option value="0">0%</option>
-              <option value="5">5%</option>
-              <option value="10">10%</option>
-              <option value="custom">Custom</option>
-            </select>
-            {customTip && (
-              <input
-                type="number"
-                min="0"
-                max="100"
-                step="0.01"
-                placeholder="Enter custom tip %"
-                value={tipPercent}
-                onChange={(e) => setTipPercent(Number(e.target.value))}
+              <select
+                id="tip"
+                value={customTip ? "custom" : tipPercent.toString()}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setCustomTip(value === "custom");
+                  setTipPercent(Number(e.target.value));
+                }}
                 className="border rounded-lg p-3 w-full mt-2"
-              />
-            )}
-          </div>
+              >
+                <option value="0">0%</option>
+                <option value="5">5%</option>
+                <option value="10">10%</option>
+                <option value="custom">Custom</option>
+              </select>
+              {customTip && (
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  placeholder="Enter custom tip %"
+                  value={tipPercent}
+                  onChange={(e) => setTipPercent(Number(e.target.value))}
+                  className="border rounded-lg p-3 w-full mt-2"
+                />
+              )}
+            </div>
+          )}
 
           {/* Continue Button */}
           {error && <p className="text-red-600 mt-3">{error}</p>}
@@ -267,7 +344,7 @@ export default function Donate() {
       )}
 
       {/* Review Donation */}
-      {showReview && preview && (
+      {showReview && (donationType === "recurring" || preview) && (
         <div className="border rounded-lg p-5 mt-6">
           <h2 className="text-headline-md">Review Donation</h2>
 
@@ -288,20 +365,44 @@ export default function Donate() {
           </p>
 
           <p className="mt-2">
-            <strong>Donor Tip:</strong> {tipPercent}%
+            <strong>Donation Type:</strong>{" "}
+            {donationType === "recurring" ? "Recurring" : "One-time"}
           </p>
 
-          <p className="mt-2">
-            <strong>Tip Amount:</strong> NPR{preview.donor_tip_amount}
-          </p>
-          <p className="mt-2">
-            <strong>Platform Fee ({preview.platform_fee_percent}%):</strong> NPR{" "}
-            {preview.platform_fee_amount}
-          </p>
-          <p className="mt-2">
-            <strong>Total Payable Amount:</strong> NPR
-            {preview.total_payable_amount}
-          </p>
+          {donationType === "recurring" && (
+            <p className="mt-2">
+              <strong>Frequency:</strong> {frequency}
+            </p>
+          )}
+
+          {donationType === "one_time" && preview && (
+            <>
+              <p className="mt-2">
+                <strong>Donor Tip:</strong> {tipPercent}%
+              </p>
+
+              <p className="mt-2">
+                <strong>Tip Amount:</strong> NPR{preview.donor_tip_amount}
+              </p>
+
+              <p className="mt-2">
+                <strong>Platform Fee ({preview.platform_fee_percent}%):</strong>{" "}
+                NPR {preview.platform_fee_amount}
+              </p>
+
+              <p className="mt-2">
+                <strong>Total Payable Amount:</strong> NPR
+                {preview.total_payable_amount}
+              </p>
+            </>
+          )}
+
+          {donationType === "recurring" && (
+            <p className="mt-2">
+              Payment will be processed through Stripe. Final charge will be
+              shown at checkout.
+            </p>
+          )}
 
           <button
             className="border rounded-lg px-6 py-2 mt-4"
